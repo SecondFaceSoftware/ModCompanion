@@ -53,15 +53,15 @@ program
 
             let itemCount = 0;
 
-            for (const c of Core.ConversionAgentSystem.getConversionsMap().values()) {
-                if (opts.dry && c.state !== Shared.Conversion.State.Pending) continue;
-                const asset = assets.get(c.assetId);
+            for (const [assetId, state] of Core.ConversionAgentSystem.getConversionsMap().entries()) {
+                if (opts.dry && state !== Shared.Conversion.State.Pending) continue;
+                const asset = assets.get(assetId);
                 if (!asset) {
                     continue;
                 }
-                const stateName = Shared.Conversion.getConversionStateName(c.state).padStart(11, " ");
+                const stateName = Shared.Conversion.getConversionStateName(state).padStart(11, " ");
                 const typeName = Shared.Asset.getAssetTypeName(asset.def.type).padEnd(7, " ");
-                const colorFunc = getConversionStateChalkColor(c.state);
+                const colorFunc = getConversionStateChalkColor(state);
                 Core.Logger.info(
                     Shared.Log.Channel.Cli,
                     colorFunc(stateName),
@@ -196,10 +196,10 @@ program
                 return;
             }
 
-            const queue: { map: Shared.Paths.Path; info: Shared.ArtifactCloud.MapInfo }[] = [];
+            const queue: { map: string; info: Shared.ArtifactCloud.MapInfo }[] = [];
             let sizeSum = 0;
             for (const [map, infos] of result.maps.entries()) {
-                if (map.path.startsWith(campaignMapPrefix)) {
+                if (map.startsWith(campaignMapPrefix)) {
                     queue.push({ map, info: infos[0] });
                     sizeSum += infos[0].size;
                 }
@@ -238,7 +238,7 @@ program
                 for (const info of infos) {
                     const ageMillis = now - info.dateModified.getTime();
                     const ageDays = ageMillis / ONE_DAY;
-                    const shouldDelete = !map.path.startsWith(campaignMapPrefix) || ageMillis > MAX_AGE;
+                    const shouldDelete = !map.startsWith(campaignMapPrefix) || ageMillis > MAX_AGE;
                     if (!shouldDelete) continue;
 
                     if (!dry) {
