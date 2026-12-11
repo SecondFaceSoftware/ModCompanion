@@ -9,6 +9,7 @@ export enum WorkerFile {
     IndexFilesystem = "CoreIndexFilesystemWorker",
     AssetScanner = "CoreAssetScannerWorker",
     FileWatcher = "CoreFileWatcherWorker",
+    AssetWatcher = "CoreAssetWatcherWorker",
 }
 
 // Config Map
@@ -18,6 +19,7 @@ export type WorkerArgs = {
     [WorkerFile.IndexFilesystem]: IndexFilesystemWorkerArgs;
     [WorkerFile.AssetScanner]: AssetScannerWorkerArgs;
     [WorkerFile.FileWatcher]: FileWatcherWorkerArgs;
+    [WorkerFile.AssetWatcher]: AssetWatcherWorkerArgs;
 };
 
 export type WorkerDoneResponses = {
@@ -25,6 +27,7 @@ export type WorkerDoneResponses = {
     [WorkerFile.IndexFilesystem]: IndexFilesystemWorkerDoneMessage;
     [WorkerFile.AssetScanner]: AssetScannerWorkerDoneMessage;
     [WorkerFile.FileWatcher]: FileWatcherDoneMessage;
+    [WorkerFile.AssetWatcher]: AssetWatcherDoneMessage;
 };
 
 export type WorkerPostResponses = {
@@ -32,6 +35,7 @@ export type WorkerPostResponses = {
     [WorkerFile.IndexFilesystem]: IndexFilesystemWorkerPostMessage;
     [WorkerFile.AssetScanner]: AssetScannerWorkerPostMessage;
     [WorkerFile.FileWatcher]: FileWatcherPostMessage;
+    [WorkerFile.AssetWatcher]: AssetWatcherPostMessage;
 };
 
 // Incoming args
@@ -105,4 +109,12 @@ export interface FileWatcherDoneMessage {}
 export interface FileWatcherPostMessage {
     fileChanged?: string;
     dirUpdate?: { dir: string; entries: Shared.FileBrowser.FileEntries };
+}
+
+// ---
+
+export interface AssetWatcherWorkerArgs {}
+export interface AssetWatcherDoneMessage {}
+export interface AssetWatcherPostMessage {
+    fileChanged?: string;
 }
