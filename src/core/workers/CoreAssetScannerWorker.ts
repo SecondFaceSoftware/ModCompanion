@@ -3,6 +3,7 @@ import * as pathe from "pathe";
 import fs from "node:fs/promises";
 import * as sourcelib from "sourcelib";
 import { useWorkerThreadData, useWorkerThreadResponse } from "../helpers/CoreWorkerHelper.js";
+import { existsSync } from "fs";
 
 const data = useWorkerThreadData<typeof Shared.Workers.WorkerFile.AssetScanner>();
 const messages = useWorkerThreadResponse<typeof Shared.Workers.WorkerFile.AssetScanner>();
@@ -148,8 +149,28 @@ async function _readQcFile(fileName: string, fileRootPath: string): Promise<Shar
 
     const refs = sourcelib.qc.QcUtils.getAllReferencedModelInputFiles(qcDoc);
 
-    const def = Shared.AssetModel.createModelAssetDefinition(data.common.appConfig, fullPath, refs, modelName);
-    // TODO: Check if content files exist
+    // Correct the refs. Only include refs that exist and guess their file extensions if the ref has none
+    const correctedRefs: string[] = [];
+    const dirPath = pathe.dirname(fullPath);
+    for (const ref of refs) {
+        const fullRefPath = pathe.join(dirPath, ref);
+        if (pathe.extname(fullRefPath) !== "") {
+            if (existsSync(fullRefPath)) {
+                correctedRefs.push(ref);
+            }
+        } else {
+            // studiomdl.cpp:3133
+            const fileExtensionsToTry = [".vrm", ".dmx", ".smd", ".xml", ".obj"];
+            for (const fileExtToTry of fileExtensionsToTry) {
+                const tryPath = fullRefPath + fileExtToTry;
+                if (existsSync(tryPath)) {
+                    correctedRefs.push(ref + fileExtToTry);
+                }
+            }
+        }
+    }
+
+    const def = Shared.AssetModel.createModelAssetDefinition(data.common.appConfig, fullPath, correctedRefs, modelName);
     return def;
 }
 
