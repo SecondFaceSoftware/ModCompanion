@@ -10,7 +10,7 @@
             size="sm"
             disabled
         />
-        <MFilePathInputActions :path="props.path" />
+        <MFilePathInputActions :path="props.path" :launch-icon="launchIcon" />
         <slot name="default" />
     </div>
 </template>
@@ -20,7 +20,7 @@ import MFilePathInputActions from "~/components/common/MFilePathInputActions.vue
 import * as Shared from "mod_companion_shared";
 import { getAppConfig } from "~/renderer-config.js";
 
-const props = defineProps<{ placeholder?: string; path: Shared.Paths.Path }>();
+const props = defineProps<{ placeholder?: string; path: Shared.Paths.Path; launchIcon?: "run" | "edit" }>();
 </script>
 
 <style scoped></style>
