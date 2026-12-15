@@ -18,7 +18,10 @@
         <template #content>
             <div class="p-2 text-sm select-none max-h-120 grid grid-cols-1 grid-rows-1">
                 <template v-if="events.length > 0">
-                    <div ref="list" class="h-full overflow-y-auto grid grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-2">
+                    <div
+                        ref="list"
+                        class="h-full overflow-y-auto grid grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-x-2"
+                    >
                         <template v-for="(conv, i) in events" :key="i">
                             <USeparator v-if="i !== 0" class="col-span-full" />
                             <div class="grid col-span-full grid-cols-subgrid items-center">
