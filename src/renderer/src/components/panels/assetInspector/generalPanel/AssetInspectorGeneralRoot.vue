@@ -30,6 +30,11 @@
                     :base="Shared.Paths.PathBases.Game"
                 />
             </template>
+
+            <div v-if="asset.def.type !== Shared.Asset.Types.Texture" class="col-span-2">
+                <AssetInspectorQuickPreview :asset="asset" />
+            </div>
+
             <template v-if="!asset.isTransient">
                 <UFormField label="Associated Files" class="col-span-2">
                     <EditControlAssetAssociated :asset="asset" />
@@ -56,6 +61,7 @@ import EditControlAssetDef from "~/components/panels/assetInspector/generalPanel
 import EditControlAssetAssociated from "~/components/panels/assetInspector/generalPanel/controls/EditControlAssetAssociated.vue";
 import { AppDesign } from "~/design/AppDesign.js";
 import * as Shared from "mod_companion_shared";
+import AssetInspectorQuickPreview from "~/components/panels/assetInspector/quickPreview/AssetInspectorQuickPreview.vue";
 
 const props = defineProps<{ asset: Shared.Asset.Asset }>();
 const waiting = ref(false);
