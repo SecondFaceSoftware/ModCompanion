@@ -29,6 +29,7 @@ const ProjectConfigFileSchema = z.object({
                 clientConfig: z.object<S3ClientConfig>(),
                 bucket: z.string(),
                 mapsPrefix: z.string(),
+                enginesPrefix: z.string(),
             }),
         }),
     ),

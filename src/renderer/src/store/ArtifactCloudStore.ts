@@ -4,7 +4,7 @@ import * as Shared from "mod_companion_shared";
 
 export const useArtifactCloudStore = defineStore("artifact-cloud", () => {
     const connected = ref(false);
-    const mapsList = ref<Map<string, Shared.ArtifactCloud.MapInfo[]>>(new Map());
+    const mapsList = ref<Map<string, Shared.ArtifactCloud.S3FileInfo[]>>(new Map());
     const activeDownloads = reactive<Map<string, Promise<boolean>>>(new Map());
 
     async function checkAlive() {

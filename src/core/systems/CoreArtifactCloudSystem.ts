@@ -50,7 +50,7 @@ export const ArtifactCloudSystem = {
                 return undefined;
             }
 
-            const mapInfos = new Map<string, Shared.ArtifactCloud.MapInfo[]>();
+            const mapInfos = new Map<string, Shared.ArtifactCloud.S3FileInfo[]>();
             for (const content of contents) {
                 if (content.Size === undefined || content.LastModified === undefined || content.Key === undefined)
                     continue;
@@ -58,7 +58,7 @@ export const ArtifactCloudSystem = {
                 const mapName = filename(content.Key);
                 if (!mapName) continue;
 
-                const entry: Shared.ArtifactCloud.MapInfo = {
+                const entry: Shared.ArtifactCloud.S3FileInfo = {
                     size: content.Size,
                     dateModified: content.LastModified,
                     objectKey: content.Key,
@@ -140,6 +140,35 @@ export const ArtifactCloudSystem = {
             return true;
         });
         return result ?? false;
+    },
+    async listEngines(): Promise<Shared.ArtifactCloud.ListAllEnginesReport | undefined> {
+        return _useS3(async (client, bucket): Promise<Shared.ArtifactCloud.ListAllEnginesReport | undefined> => {
+            const response = await client.listObjectsV2({
+                Bucket: bucket,
+                Prefix: ConfigSystem.getAppConfig().artifactCloud?.s3?.enginesPrefix ?? "",
+            });
+            const contents = response?.Contents;
+            if (contents === undefined || contents.length === 0) {
+                return undefined;
+            }
+
+            const engines: Shared.ArtifactCloud.S3FileInfo[] = [];
+            for (const content of contents) {
+                if (content.Size === undefined || content.LastModified === undefined || content.Key === undefined)
+                    continue;
+
+                const entry: Shared.ArtifactCloud.S3FileInfo = {
+                    size: content.Size,
+                    dateModified: content.LastModified,
+                    objectKey: content.Key,
+                };
+                engines.push(entry);
+            }
+
+            engines.sort((a, b) => b.dateModified.getTime() - a.dateModified.getTime());
+
+            return { engines };
+        });
     },
 };
 

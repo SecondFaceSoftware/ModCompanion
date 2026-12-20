@@ -123,7 +123,8 @@ function getConversionStateChalkColor(state: Shared.Conversion.State) {
 program
     .command("tc-artifacts")
     .option("-l, --list", "List all artifacts")
-    .option("-m, --list-maps", "List all maps and show them pretty")
+    .option("--list-maps", "List all maps and show them pretty")
+    .option("--list-engines", "List all engine caches and show them pretty")
     .option("-y, --get-latest-maps", "Download latest campaign maps (Those starting with r2_a)")
     .option("-c, --clean", "Delete all non-campaign maps and old campaign maps (60 days or older)")
     .option("-d, --dry", "Dry run. Don't actually do anything, just log what would happen")
@@ -167,7 +168,7 @@ program
         if (opts.listMaps) {
             const result = await Core.ArtifactCloudSystem.listMaps();
             if (!result) {
-                Core.Logger.info(Shared.Log.Channel.Cli, "Nothing to list");
+                Core.Logger.info(Shared.Log.Channel.Cli, "No maps to list");
                 return;
             }
 
@@ -189,6 +190,21 @@ program
             }
         }
 
+        if (opts.listEngines) {
+            const result = await Core.ArtifactCloudSystem.listEngines();
+            if (!result) {
+                Core.Logger.info(Shared.Log.Channel.Cli, "No engines to list");
+                return;
+            }
+
+            for (const engine of result.engines) {
+                Core.Logger.info(
+                    Shared.Log.Channel.Cli,
+                    chalk.blue(`${engine.dateModified.toString()} ${humanizePlus.fileSize(engine.size)}`),
+                );
+            }
+        }
+
         if (opts.getLatestMaps) {
             const result = await Core.ArtifactCloudSystem.listMaps();
             if (!result) {
@@ -196,7 +212,7 @@ program
                 return;
             }
 
-            const queue: { map: string; info: Shared.ArtifactCloud.MapInfo }[] = [];
+            const queue: { map: string; info: Shared.ArtifactCloud.S3FileInfo }[] = [];
             let sizeSum = 0;
             for (const [map, infos] of result.maps.entries()) {
                 if (map.startsWith(campaignMapPrefix)) {
@@ -234,6 +250,7 @@ program
             const now = Date.now();
             const ONE_DAY = 1000 * 60 * 60 * 24;
             const MAX_AGE = ONE_DAY * 60;
+            let savedSizeSum = 0;
             for (const [map, infos] of result.maps.entries()) {
                 for (const info of infos) {
                     const ageMillis = now - info.dateModified.getTime();
@@ -241,6 +258,7 @@ program
                     const shouldDelete = !map.startsWith(campaignMapPrefix) || ageMillis > MAX_AGE;
                     if (!shouldDelete) continue;
 
+                    savedSizeSum += info.size;
                     if (!dry) {
                         await Core.ArtifactCloudSystem.deleteMap(info.objectKey);
                     } else {
@@ -248,13 +266,22 @@ program
                             Shared.Log.Channel.Cli,
                             chalk.gray(`Would now delete map`),
                             chalk.blue(`${map} - ${info.objectKey}`),
-                            chalk.yellow(`${ageDays} days old`),
+                            chalk.yellow(`${Math.floor(ageDays)} days old`),
                         );
                     }
                 }
             }
 
-            Core.Logger.info(Shared.Log.Channel.Cli, chalk.green("Done deleting maps"));
+            Core.Logger.info(Shared.Log.Channel.Cli, "Total:", chalk.green(humanizePlus.fileSize(savedSizeSum)));
+
+            if (!dry) {
+                Core.Logger.info(Shared.Log.Channel.Cli, chalk.green("Done deleting maps"));
+            } else {
+                Core.Logger.info(
+                    Shared.Log.Channel.Cli,
+                    chalk.green("Done listing maps that would be deleted if this wasn't a dry run"),
+                );
+            }
         }
     });
 

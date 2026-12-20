@@ -103,6 +103,7 @@ export interface AppConfig {
             clientConfig?: any; //S3ClientConfig;
             bucket?: string;
             mapsPrefix?: string;
+            enginesPrefix?: string;
         };
     };
 

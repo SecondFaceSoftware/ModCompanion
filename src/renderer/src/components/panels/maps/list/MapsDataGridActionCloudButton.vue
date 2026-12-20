@@ -46,7 +46,7 @@
 import { AppDesign } from "~/design/AppDesign.js";
 import { useArtifactCloudStore } from "~/store/ArtifactCloudStore.js";
 import { fileSize } from "humanize-plus";
-import { MapInfo } from "mod_companion_shared/SharedArtifactCloud.js";
+import { S3FileInfo } from "mod_companion_shared/SharedArtifactCloud.js";
 
 const props = defineProps<{ mapName: string; disabled?: boolean }>();
 const open = ref(false);
@@ -73,7 +73,7 @@ function handleDownloadQuickClicked(event: MouseEvent) {
     }
 }
 
-function handleDownloadMapClicked(map: MapInfo) {
+function handleDownloadMapClicked(map: S3FileInfo) {
     artifactCloudStore.downloadMap(props.mapName, map.objectKey);
     open.value = false;
 }
